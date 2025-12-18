@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bibit Tani – Kualitas Terpercaya & Terjangkau</title>
+  <style>
+    :root {
+      --green: #2e7d32;
+      --dark: #1b5e20;
+      --light: #f1f8e9;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body { margin: 0; background: #fafafa; }
+
+    header {
+      background: linear-gradient(135deg, var(--green), var(--dark));
+      color: white; text-align: center; padding: 50px 20px;
+    }
+    header h1 { margin: 0; font-size: 2.3rem; }
+    header p { margin-top: 10px; font-size: 1.1rem; }
+
+    section { max-width: 1200px; margin: auto; padding: 40px 20px; }
+    h2 { color: var(--dark); margin-bottom: 20px; }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+    }
+    .card img {
+      width: 100%; height: 150px;
+      object-fit: cover; border-radius: 12px;
+      margin-bottom: 10px;
+    }
+    .price { color: var(--green); font-weight: bold; margin-bottom: 12px; }
+    .card button {
+      margin-top: auto;
+      padding: 12px;
+      background: var(--green);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .card button:hover { background: var(--dark); }
+
+    .cart {
+      background: var(--light);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .cart ul { list-style: none; padding: 0; }
+    .cart li { margin-bottom: 8px; }
+
+    .checkout button {
+      width: 100%;
+      padding: 14px;
+      font-size: 1rem;
+      background: var(--dark);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    footer {
+      background: #eeeeee;
+      text-align: center;
+      padding: 30px 20px;
+    }
+
+    @media (max-width: 600px) {
+      header h1 { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Bibit Tani</h1>
+  <p><strong>Kualitas Terpercaya & Terjangkau</strong></p>
+</header>
+
+<section>
+  <h2>Daftar Produk</h2>
+  <div class="products" id="productList"></div>
+</section>
+
+<section>
+  <h2>Keranjang Belanja</h2>
+  <div class="cart">
+    <ul id="cartItems"></ul>
+    <p><strong>Total: Rp <span id="total">0</span></strong></p>
+  </div>
+</section>
+
+<section class="checkout">
+  <h2>Checkout & Pembayaran</h2>
+  <ul>
+    <li>💳 <strong>DANA:</strong> 081525884263</li>
+    <li>📸 <strong>Instagram:</strong> <a href="https://instagram.com/bibit_tanii" target="_blank">@bibit_tanii</a></li>
+    <li>🤝 <strong>COD:</strong> Bayar di tempat</li>
+  </ul>
+  <button onclick="checkout()">Beli Sekarang</button>
+</section>
+
+<section>
+  <h2>Kontak Toko</h2>
+  <p>📍 Bibit Tani</p>
+  <p>📞 WhatsApp: 0815-2588-4263</p>
+  <p>📸 Instagram: @bibit_tanii</p>
+</section>
+
+<footer>
+  <p>© 2025 Bibit Tani – Solusi Pertanian Modern</p>
+</footer>
+
+<script>
+  const products = [
+    { name: 'Bibit Sawi', price: 5000, img: 'images/bibit-sawi.jpg' },
+    { name: 'Bibit Cabai', price: 7000, img: 'images/bibit-cabai.jpg' },
+    { name: 'Bibit Tomat', price: 6000, img: 'images/bibit-tomat.jpg' },
+    { name: 'Bibit Semangka', price: 10000, img: 'images/bibit-semangka.jpg' },
+    { name: 'Pupuk Organik', price: 85000, img: 'images/pupuk-organik.jpg' },
+    { name: 'Pembasmi Serangga', price: 65000, img: 'images/pembasmi-serangga.jpg' },
+    { name: 'Semprotan Tanaman', price: 200000, img: 'images/semprotan-tanaman.jpg' },
+    { name: 'Sepatu Boots Tani', price: 150000, img: 'images/sepatu-boots-tani.jpg' }
+  ];
+
+  const cart = [];
+  const productList = document.getElementById('productList');
+  const cartItems = document.getElementById('cartItems');
+  const totalEl = document.getElementById('total');
+
+  products.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <img src="${p.img}" alt="${p.name}">
+      <h3>${p.name}</h3>
+      <p class="price">Rp ${p.price.toLocaleString()}</p>
+      <button onclick="addToCart(${i})">Tambah ke Keranjang</button>
+    `;
+    productList.appendChild(card);
+  });
+
+  function addToCart(index) {
+    cart.push(products[index]);
+    renderCart();
+  }
+
+  function renderCart() {
+    cartItems.innerHTML = '';
+    let total = 0;
+    cart.forEach(item => {
+      const li = document.createElement('li');
+      li.textContent = `${item.name} - Rp ${item.price.toLocaleString()}`;
+      cartItems.appendChild(li);
+      total += item.price;
+    });
+    totalEl.textContent = total.toLocaleString();
+  }
+
+  function checkout() {
+    if (cart.length === 0) {
+      alert('Keranjang masih kosong');
+      return;
+    }
+    alert('Pesanan berhasil! Silakan lakukan pembayaran via DANA, Instagram, atau COD.');
+  }
+</script>
+
+</body>
+</html>
